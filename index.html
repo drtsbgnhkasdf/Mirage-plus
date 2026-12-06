@@ -1,4 +1,4 @@
-<!--增加了自动计算亮度差的功能，调整了四个参数的位置-->
+<!--大图左右滑屏切换加了动画-->
 <html>
 <head>
 <meta charset="UTF-8">
@@ -510,98 +510,304 @@ window.getMaxBytes = function() {
   return sizeMb * 1024 * 1024;
 }
 
+let zoomIndex = -1;
+
+let zoomStage = null;       // 过渡容器（fixed 全屏，内含两个 canvas 副本）
+let zoomCurCanvas = null;   // 当前显示的副本
+let zoomNextCanvas = null;  // 预加载的相邻副本
+let zoomOffset = 0;         // 当前水平偏移（px）
+let zoomW = 0, zoomH = 0;   // 显示尺寸
+let zoomSwitching = false;  // 是否正在切换动画中
+
+function createZoomStage() {
+    if (zoomStage) return;
+    zoomStage = document.createElement("div");
+    zoomStage.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;";
+    document.body.appendChild(zoomStage);
+}
+
+function clearZoomStage() {
+    if (zoomStage && zoomStage.parentNode) {
+        zoomStage.parentNode.removeChild(zoomStage);
+    }
+    zoomStage = null;
+    zoomCurCanvas = null;
+    zoomNextCanvas = null;
+    zoomNeighborCanvas = null;
+    zoomNeighborSide = 0;
+}
+
+function prepareZoomCanvas(srcCanvas, w, h) {
+    const c = document.createElement("canvas");
+    c.width = srcCanvas.width;
+    c.height = srcCanvas.height;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(srcCanvas, 0, 0);
+    c.style.cssText = `width:${w}px;height:${h}px;max-width:80vw;max-height:80vh;object-fit:contain;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:none;`;
+    return c;
+}
+
+let zoomNeighborCanvas = null;   // 滑动时才创建的相邻副本
+let zoomNeighborSide = 0;        // -1 = 左侧(prev)，1 = 右侧(next)
+
 function zoomCanvas(el) {
     if (!el) return;
+    if (zoomedCanvas === el) return;
+    if (zoomedCanvas) resetCanvas();
 
-    originalStyles = {
-        inline: {
-            position: el.style.position || "",
-            top: el.style.top || "",
-            left: el.style.left || "",
-            width: el.style.width || "",
-            height: el.style.height || "",
-            transform: el.style.transform || "",
-            zIndex: el.style.zIndex || "",
-            border: el.style.border || ""
-        }
-    };
-
-    const intrinsicW = el.width || el.clientWidth || el.getBoundingClientRect().width;
-    const intrinsicH = el.height || el.clientHeight || el.getBoundingClientRect().height;
-    if (!intrinsicW || !intrinsicH) {
-
-        const rect = el.getBoundingClientRect();
-        intrinsicW = rect.width;
-        intrinsicH = rect.height;
-    }
-    const aspect = intrinsicW / intrinsicH;
-
-    const maxW = Math.floor(window.innerWidth * 0.8);
-    const maxH = Math.floor(window.innerHeight * 0.8);
-
-    let targetW = maxW;
-    let targetH = Math.round(targetW / aspect);
-    if (targetH > maxH) {
-        targetH = maxH;
-        targetW = Math.round(targetH * aspect);
-    }
-
-    el.style.position = "fixed";
-    el.style.top = "50%";
-    el.style.left = "50%";
-    el.style.transform = "translate(-50%, -50%)";
-    el.style.width = targetW + "px";
-    el.style.height = targetH + "px";
-    el.style.zIndex = "9999";
-    el.style.border = "none";
-
-    el.classList.add("canvas-zoomed");
-
-    mask.style.display = "block";
     zoomedCanvas = el;
+    zoomIndex = getZoomTargets().indexOf(el);
+    mask.style.display = "block";
+
+    const rect = el.getBoundingClientRect();
+    const aspect = el.width / el.height || rect.width / rect.height;
+    const isNarrow = window.innerWidth / window.innerHeight < 1;
+    const maxW = Math.floor(window.innerWidth * (isNarrow ? 1 : 0.8));
+    const maxH = Math.floor(window.innerHeight * 0.8);
+    let targetW = maxW, targetH = Math.round(targetW / aspect);
+    if (targetH > maxH) { targetH = maxH; targetW = Math.round(targetH * aspect); }
+    zoomW = targetW; zoomH = targetH;
+
+    createZoomStage();
+    zoomOffset = 0;
+    zoomCurCanvas = prepareZoomCanvas(el, targetW, targetH);
+    zoomStage.appendChild(zoomCurCanvas);
+
+    zoomNeighborCanvas = null;
+    zoomNeighborSide = 0;
 }
 
 function resetCanvas() {
-    if (!zoomedCanvas || !originalStyles) return;
-
-    const s = originalStyles.inline;
-    zoomedCanvas.style.position = s.position;
-    zoomedCanvas.style.top = s.top;
-    zoomedCanvas.style.left = s.left;
-    zoomedCanvas.style.width = s.width;
-    zoomedCanvas.style.height = s.height;
-    zoomedCanvas.style.transform = s.transform;
-    zoomedCanvas.style.zIndex = s.zIndex;
-    zoomedCanvas.style.border = s.border;
-
-    zoomedCanvas.classList.remove("canvas-zoomed");
+    if (!zoomedCanvas) return;
+    clearZoomStage();
     mask.style.display = "none";
     zoomedCanvas = null;
-    originalStyles = null;
+    zoomIndex = -1;
+    zoomOffset = 0;
 }
 
-const zoomTargets = [
-    document.getElementById("outputCanvas"),
-    document.getElementById("blackCanvas"),
-    document.getElementById("whiteCanvas")
-];
-zoomTargets.forEach(target => {
-    if (target) {
-        target.addEventListener("click", function(e) {
-            if (!w.mirage || !w.mirage._outputData) {
-                return;
-            }
-            if (zoomedCanvas === this) {
-                resetCanvas();
-            } else {
-                zoomCanvas(this);
-            }
-            e.stopPropagation();
-        });
-    }
+function getZoomTargets() {
+    return [
+        document.getElementById("blackCanvas"),
+        document.getElementById("whiteCanvas")
+    ].filter(el => el && el.width > 0 && el.height > 0);
+}
+getZoomTargets().forEach(target => {
+    target.addEventListener("click", function(e) {
+        if (!w.mirage || !w.mirage._outputData) return;
+        if (zoomedCanvas === this) {
+            resetCanvas();
+        } else {
+            zoomCanvas(this);
+        }
+        e.stopPropagation();
+    });
 });
-mask.addEventListener("click", resetCanvas);
+/* ===== 放大态：左右切换、方向键、触摸滑动 ===== */
+function switchZoom(dir) {
+    if (!zoomedCanvas) return;
+    const targets = getZoomTargets();
+    if (targets.length < 2) return;
+    const cur = targets.indexOf(zoomedCanvas);
+    if (cur < 0) return;
+    const next = (cur + dir + targets.length) % targets.length;
+    zoomCanvas(targets[next], true);
+}
 
+document.addEventListener("keydown", function (e) {
+    if (!zoomedCanvas) return;
+    if (e.key === "ArrowLeft")  { switchZoom(-1); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { switchZoom(1);  e.preventDefault(); }
+    else if (e.key === "Escape") { resetCanvas(); e.preventDefault(); }
+});
+
+/* ===== 触屏：放大态在 document 上监听，避免 canvas 层级遮挡 mask ===== */
+let dragStartX = 0, dragStartY = 0, dragging = false, dragMoved = false;
+let lastX = 0, lastTime = 0, velocity = 0;
+
+function applyZoomOffset() {
+    if (!zoomStage) return;
+
+    // 当前图：完全跟手
+    if (zoomCurCanvas) {
+        zoomCurCanvas.style.transform = `translate(calc(-50% + ${zoomOffset}px), -50%)`;
+        zoomCurCanvas.style.opacity = "1";
+    }
+
+    // 邻居图：逐渐显现。进度 0→1 对应「从完全在屏幕外」到「与当前图重叠」
+    if (zoomNeighborCanvas) {
+        const p = Math.min(Math.abs(zoomOffset) / zoomW, 1);   // 显现进度
+        const dir = zoomOffset < 0 ? 1 : -1;                   // 负偏移露右边(下一张)
+        const baseX = dir * zoomW;                             // 邻居初始位置
+        const curX = baseX + zoomOffset;                       // 邻居跟随手指
+        zoomNeighborCanvas.style.transform = `translate(calc(-50% + ${curX}px), -50%)`;
+        zoomNeighborCanvas.style.opacity = String(p);
+    }
+}
+
+document.addEventListener("touchstart", function (e) {
+    if (!zoomedCanvas || zoomSwitching) return;
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    dragStartX = t.clientX;
+    dragStartY = t.clientY;
+    lastX = t.clientX;
+    lastTime = performance.now();
+    velocity = 0;
+    dragging = false;
+    dragMoved = false;
+}, { passive: true });
+
+document.addEventListener("touchmove", function (e) {
+    if (!zoomedCanvas || zoomSwitching || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - dragStartX;
+    const dy = t.clientY - dragStartY;
+
+    if (!dragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        dragging = true;
+        dragMoved = true;
+    }
+    if (!dragging) return;
+
+    if (e.cancelable) e.preventDefault();
+
+    const targets = getZoomTargets();
+    const idx = targets.indexOf(zoomedCanvas);
+    const atFirst = idx === 0;
+    const atLast = idx === targets.length - 1;
+    const dir = dx < 0 ? 1 : -1;             // 负偏移 => 下一张
+    const hasNeighbor = !(atFirst && dir < 0) && !(atLast && dir > 0);
+
+    // 首次出现有效邻居时，才创建邻居副本
+    if (hasNeighbor) {
+        if (!zoomNeighborCanvas || zoomNeighborSide !== dir) {
+            if (zoomNeighborCanvas) {
+                zoomNeighborCanvas.remove();
+                zoomNeighborCanvas = null;
+            }
+            const nIdx = (idx + dir + targets.length) % targets.length;
+            const neighborEl = targets[nIdx];
+            zoomNeighborCanvas = prepareZoomCanvas(neighborEl, zoomW, zoomH);
+            zoomNeighborCanvas.style.opacity = "0";
+            zoomStage.appendChild(zoomNeighborCanvas);
+            zoomNeighborSide = dir;
+        }
+    } else {
+        // 边界处没有邻居，移除可能存在的旧邻居
+        if (zoomNeighborCanvas) {
+            zoomNeighborCanvas.remove();
+            zoomNeighborCanvas = null;
+            zoomNeighborSide = 0;
+        }
+    }
+
+    // 带阻尼的边界：第一张往右拖、最后一张往左拖时减少位移
+    let effectiveDx = dx;
+    if (!hasNeighbor) effectiveDx = dx * 0.3;
+
+    zoomOffset = effectiveDx;
+    applyZoomOffset();
+
+    const now = performance.now();
+    const dt = now - lastTime;
+    if (dt > 0) velocity = (t.clientX - lastX) / dt;
+    lastX = t.clientX;
+    lastTime = now;
+}, { passive: false });
+
+document.addEventListener("touchend", function (e) {
+    if (!zoomedCanvas || zoomSwitching) return;
+    if (!dragging) {
+        // 轻点：关闭
+        if (!dragMoved) resetCanvas();
+        return;
+    }
+    dragging = false;
+
+    const targets = getZoomTargets();
+    const idx = targets.indexOf(zoomedCanvas);
+    const threshold = zoomW * 0.25;
+    const fast = Math.abs(velocity) > 0.5;
+
+    let doSwitch = false;
+    let dir = 0;
+
+    if (zoomOffset < -threshold || (fast && velocity < -0.3 && zoomOffset < -10)) {
+        if (idx < targets.length - 1) { doSwitch = true; dir = 1; }
+    } else if (zoomOffset > threshold || (fast && velocity > 0.3 && zoomOffset > 10)) {
+        if (idx > 0) { doSwitch = true; dir = -1; }
+    }
+
+    if (doSwitch) {
+        animateTo(dir);
+    } else {
+        // 回弹
+        animateBack();
+    }
+}, { passive: true });
+
+function animateTo(dir) {
+    if (!zoomStage) return;
+    zoomSwitching = true;
+    const targetOffset = dir > 0 ? -zoomW : zoomW;
+    const start = zoomOffset;
+    const startTime = performance.now();
+    const dur = 200;
+
+    function step(now) {
+        const t = Math.min((now - startTime) / dur, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        zoomOffset = start + (targetOffset - start) * ease;
+        applyZoomOffset();
+        if (t < 1) {
+            requestAnimationFrame(step);
+        } else {
+            const targets = getZoomTargets();
+            const curIdx = targets.indexOf(zoomedCanvas);
+            const nextIdx = (curIdx + dir + targets.length) % targets.length;
+            const nextEl = targets[nextIdx];
+            zoomSwitching = false;
+            clearZoomStage();
+            zoomedCanvas = null;
+            zoomCanvas(nextEl);
+        }
+    }
+    requestAnimationFrame(step);
+}
+
+function animateBack() {
+    if (!zoomStage) return;
+    zoomSwitching = true;
+    const start = zoomOffset;
+    const startTime = performance.now();
+    const dur = 180;
+
+    function step(now) {
+        const t = Math.min((now - startTime) / dur, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        zoomOffset = start * (1 - ease);
+        applyZoomOffset();
+        if (t < 1) {
+            requestAnimationFrame(step);
+        } else {
+            zoomOffset = 0;
+            applyZoomOffset();
+            if (zoomNeighborCanvas) {
+                zoomNeighborCanvas.remove();
+                zoomNeighborCanvas = null;
+                zoomNeighborSide = 0;
+            }
+            zoomSwitching = false;
+        }
+    }
+    requestAnimationFrame(step);
+}
+
+mask.addEventListener("click", function (e) {
+    if (dragging || zoomSwitching) return;
+    resetCanvas();
+});
 window.addEventListener("beforeunload",(function(e){if(w.mirage&&w.mirage._outputData){e.preventDefault(),e.returnValue="";return""}})),document.getElementById("compressButton").addEventListener("click",function(){var btn=this;if(btn.disabled)return;var mirage=w.mirage;if(!mirage||mirage._compressing)return;mirage._compressing=!0;mirage._setControlsDisabled(!0);btn.disabled=!0;mirage.calcMaxSizeForLimit()}),H.forEach((function(e){document.getElementById(e.id).addEventListener(e.event,(function(t){N(t,e.callback,e.errorMsg||"操作失败! ")}))})),b.isOnPhone?(document.getElementById("innerInputHint").remove(),document.getElementById("coverInputHint").remove()):(b.mouseX=0,window.addEventListener("mousemove",(function(e){b.mouseX=e.clientX})),window.addEventListener("dragover",(function(e){e.preventDefault()})),document.addEventListener("paste",(function(e){if(w.mirage&&w.mirage._compressing)return;N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.clipboardData.items,A=0;case 2:if(!(A<n.length)){e.next=22;break}if(-1===n[A].type.indexOf("image")){e.next=19;break}if(r=n[A].getAsFile(),!(b.mouseX>window.innerWidth/2)){e.next=13;break}return e.t0=w.mirage,e.next=9,R(r);case 9:e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),e.next=18;break;case 13:return e.t2=w.mirage,e.next=16,R(r);case 16:e.t3=e.sent,e.t2.updateInnerImg.call(e.t2,e.t3);case 18:return e.abrupt("break",22);case 19:A++,e.next=2;break;case 22:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}(),"加载失败! ")})),document.getElementById("innerCanvas").addEventListener("drop",(function(e){e.preventDefault(),N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.dataTransfer.items,A=0;case 2:if(!(A<n.length)){e.next=14;break}if("file"!==n[A].kind||-1===n[A].type.indexOf("image")){e.next=11;break}return r=n[A].getAsFile(),e.t0=w.mirage,e.next=8,R(r);case 8:return e.t1=e.sent,e.t0.updateInnerImg.call(e.t0,e.t1),e.abrupt("break",14);case 11:A++,e.next=2;break;case 14:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}())})),document.getElementById("coverCanvas").addEventListener("drop",(function(e){e.preventDefault(),N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.dataTransfer.items,A=0;case 2:if(!(A<n.length)){e.next=14;break}if("file"!==n[A].kind||-1===n[A].type.indexOf("image")){e.next=11;break}return r=n[A].getAsFile(),e.t0=w.mirage,e.next=8,R(r);case 8:return e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),e.abrupt("break",14);case 11:A++,e.next=2;break;case 14:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}())})))}catch(e){alert("监听器设置失败! "+e.message),console.error("监听器设置失败!",e.message,e.stack)}}()}))})();</script>
 <style>.switchContainer {
     display: flex;
@@ -854,6 +1060,10 @@ hr {
     border: none !important;
     z-index: 9999;
     box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
 /**************************************/
