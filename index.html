@@ -1,4 +1,4 @@
-<!--添加了重影容忍度-->
+<!--阻止过大图片尺寸导致卡顿，把更多参数放进手动模式，菜单位置调整-->
 <html>
 <head>
 <meta charset="UTF-8">
@@ -13,7 +13,7 @@ document.getElementById("maxFileSizeInput").addEventListener("input", function()
   if (!maxSizeInput) return;
   maxSizeInput.dispatchEvent(new Event("input", { bubbles: true }));
 });
-  var e=[{id:"maxSizeInput",value:x.max_size},{id:"avgBrightnessRange",value:x.avg_brightness},{id:"avgBrightnessInput",value:x.avg_brightness},{id:"brightnessDiffRange",value:x.brightness_diff},{id:"brightnessDiffInput",value:x.brightness_diff},{id:"desatRange",value:x.desat_i},{id:"desatInput",value:x.desat_i},{id:"innerWeightRange",value:x.weight_i},{id:"innerWeightInput",value:x.weight_i}];document.getElementById("isColoredCheckbox").checked=!x.is_colored,e.forEach((function(e){document.getElementById(e.id).value=e.value}))}));var j=C((function e(t,n,A,r,a,o){var i=this;!function(e,t){if(!(e instanceof t))throw new TypeError("Cannot call a class as a function")}(this,e),E(this,"updateInnerImg",function(){var e,t=(e=I().mark((function e(t){var n;return I().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:i._innerDataCache=null,i._innerImg=t,0!==i._max_size?i._innerImg.width>i._innerImg.height?(i._width=i._max_size,i._height=Math.ceil(i._innerImg.height*i._max_size/i._innerImg.width)):(i._height=i._max_size,i._width=Math.ceil(i._innerImg.width*i._max_size/i._innerImg.height)):(i._width=i._innerImg.width,i._height=i._innerImg.height),i._innerCanvas.width=i._width,i._innerCanvas.height=i._height,(n=i._innerCanvas.getContext("2d")).drawImage(t,0,0,i._width,i._height),i._innerImgData=n.getImageData(0,0,i._width,i._height),i._innerDataGray=i._convertGray(i._innerImgData),i._innerCanvas.parentElement.classList.add("hasImage"),i._coverImgData&&i.updateCoverImg(i._coverImg);case 10:case"end":return e.stop()}}),e)})),function(){var t=this,n=arguments;return new Promise((function(A,r){var a=e.apply(t,n);function o(e){D(a,A,r,o,i,"next",e)}function i(e){D(a,A,r,o,i,"throw",e)}o(void 0)}))});return function(e){return t.apply(this,arguments)}}()),E(this,"updateCoverImg",(function(e){if(i._coverDataCache=null,i._coverImg=e,i._innerImg){var t,n,A,r,a=e.width/e.height;Math.abs(a-i._innerImg.width/i._innerImg.height)<1e-9?(t=0,n=0,A=i._width,r=i._height):a<i._width/i._height?(t=0,n=Math.ceil((i._height-i._width/a)/2),A=i._width,r=Math.ceil(i._width/a)):(t=Math.ceil((i._width-i._height*a)/2),n=0,A=Math.ceil(i._height*a),r=i._height),i._coverCanvas.width=i._width,i._coverCanvas.height=i._height;var o=i._coverCanvas.getContext("2d");o.drawImage(e,t,n,A,r),i._coverImgData=o.getImageData(0,0,i._width,i._height)}else{i._coverCanvas.width=e.width,i._coverCanvas.height=e.height;var c=i._coverCanvas.getContext("2d");c.drawImage(e,0,0),i._coverImgData=c.getImageData(0,0,e.width,e.height)}i._coverDataGray=i._convertGray(i._coverImgData),i._coverCanvas.parentElement.classList.add("hasImage"),i._innerImgData&&(i._pendingAutoDiff=!0,i._process())})),E(this,"swapImg",(function(){if(i._innerImg||i._coverImg){if(!i._innerImg)return i._clearCanvas(i._coverCanvas),i._coverImgData=null,i.updateInnerImg(i._coverImg),void(i._coverImg=null);if(!i._coverImg)return i._clearCanvas(i._innerCanvas),i._innerImgData=null,i.updateCoverImg(i._innerImg),void(i._innerImg=null);i._coverImgData=null;var e=i._innerImg;i.updateInnerImg(i._coverImg),i.updateCoverImg(e)}})),E(this,"_clearCanvas",(function(e){e.width=e.width})),E(this,"_convertGray",(function(e){for(var t=e.data,n=new Uint8ClampedArray(t.length>>2),A=0;A<t.length;A+=4)n[A>>2]=.299*t[A]+.587*t[A+1]+.114*t[A+2];return n})),E(this,"updateColorMode",(function(e){i._is_colored=e,i._innerDataCache=null,i._coverDataCache=null,i._process()})),E(this,"updateMaxSize",(function(e){i._max_size=e,i._innerImg&&i.updateInnerImg(i._innerImg)})),E(this,"updateavgBrightness",(function(e){i._avg_brightness=e,i._applyBrightness()})),E(this,"updateBrightnessDiff",(function(e){i._brightness_diff=e,i._applyBrightness()})),E(this,"_applyBrightness",(function(){var e=i._avg_brightness,t=i._brightness_diff/2;var coverB=Math.max(0,Math.min(100,e+t-100));var innerB=Math.max(0,Math.min(100,e-t));i._scale_c=1-coverB/100;i._scale_i=innerB/100;i._innerDataCache=null;i._coverDataCache=null;i._process()})),E(this,"updateDesat",(function(e){i._desat_i=e,i._desat_c=e,i._innerDataCache=null,i._coverDataCache=null,i._process()})),E(this,"updateInnerWeight",(function(e){i._weight_i=e,i._is_colored&&i._process()})),E(this,"_process",(function(){if(i._innerImgData&&i._coverImgData){if(i._is_colored){var e=!1;if(!i._innerDataCache){var t=i._innerImgData.data;i._innerDataCache=new Uint8ClampedArray(t.length);for(var n=0;n<t.length;n+=4){var A=t[n]*i._scale_i,r=t[n+1]*i._scale_i,a=t[n+2]*i._scale_i,o=i._innerDataGray[n>>2]*i._scale_i;i._innerDataCache[n]=A+(o-A)*i._desat_i,i._innerDataCache[n+1]=r+(o-r)*i._desat_i,i._innerDataCache[n+2]=a+(o-a)*i._desat_i}e=!0}if(!i._coverDataCache){var c=i._coverImgData.data;i._coverDataCache=new Uint8ClampedArray(c.length);for(var u=0;u<c.length;u+=4){var l=255-(255-c[u])*i._scale_c,s=255-(255-c[u+1])*i._scale_c,d=255-(255-c[u+2])*i._scale_c,f=255-(255-i._coverDataGray[u>>2])*i._scale_c;i._coverDataCache[u]=l+(f-l)*i._desat_c,i._coverDataCache[u+1]=s+(f-s)*i._desat_c,i._coverDataCache[u+2]=d+(f-d)*i._desat_c}e=!0}if(!i._alphaCache||e){i._alphaCache=new Float32Array(i._innerDataCache.length>>2);for(var v=0;v<i._innerDataGray.length;v++)i._alphaCache[v]=Math.min(Math.max((255+i._innerDataGray[v]*i._scale_i-(255-(255-i._coverDataGray[v])*i._scale_c))/255,0),1)}i._outputData=new Uint8ClampedArray(i._innerDataCache.length);for(var h=0;h<i._innerDataCache.length;h+=4){var p=i._alphaCache[h>>2],m=255*p;i._outputData[h]=((i._innerDataCache[h]-m+255-i._coverDataCache[h])*i._weight_i+m-255+i._coverDataCache[h])/p,i._outputData[h+1]=((i._innerDataCache[h+1]-m+255-i._coverDataCache[h+1])*i._weight_i+m-255+i._coverDataCache[h+1])/p,i._outputData[h+2]=((i._innerDataCache[h+2]-m+255-i._coverDataCache[h+2])*i._weight_i+m-255+i._coverDataCache[h+2])/p,i._outputData[h+3]=255*p}}else{i._outputData=new Uint8ClampedArray(i._innerDataGray.length<<2);for(var g=0;g<i._innerDataGray.length;g++){var y=i._innerDataGray[g]*i._scale_i,_=255+y-(255-(255-i._coverDataGray[g])*i._scale_c),b=255*y/_;i._outputData[g<<2]=b,i._outputData[1+(g<<2)]=b,i._outputData[2+(g<<2)]=b,i._outputData[3+(g<<2)]=_}}i._showOutput(),i._pendingAutoDiff&&(i._pendingAutoDiff=!1,i._autoBrightnessDiffOnce())}})),E(this,"_autoBrightnessDiffOnce",(function(){try{
+  var e=[{id:"maxSizeInput",value:x.max_size},{id:"avgBrightnessRange",value:x.avg_brightness},{id:"avgBrightnessInput",value:x.avg_brightness},{id:"brightnessDiffRange",value:x.brightness_diff},{id:"brightnessDiffInput",value:x.brightness_diff},{id:"desatRange",value:x.desat_i},{id:"desatInput",value:x.desat_i},{id:"innerWeightRange",value:x.weight_i},{id:"innerWeightInput",value:x.weight_i},{id:"toleranceRange",value:1},{id:"toleranceInput",value:1}];document.getElementById("isColoredCheckbox").checked=!x.is_colored,e.forEach((function(e){document.getElementById(e.id).value=e.value}))}));var j=C((function e(t,n,A,r,a,o){var i=this;!function(e,t){if(!(e instanceof t))throw new TypeError("Cannot call a class as a function")}(this,e),E(this,"updateInnerImg",function(){var e,t=(e=I().mark((function e(t){var n;return I().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:i._innerDataCache=null,i._innerImg=t,0!==i._max_size?i._innerImg.width>i._innerImg.height?(i._width=i._max_size,i._height=Math.ceil(i._innerImg.height*i._max_size/i._innerImg.width)):(i._height=i._max_size,i._width=Math.ceil(i._innerImg.width*i._max_size/i._innerImg.height)):(i._width=i._innerImg.width,i._height=i._innerImg.height),i._innerCanvas.width=i._width,i._innerCanvas.height=i._height,(n=i._innerCanvas.getContext("2d")).drawImage(t,0,0,i._width,i._height),i._innerImgData=n.getImageData(0,0,i._width,i._height),i._innerDataGray=i._convertGray(i._innerImgData),i._innerCanvas.parentElement.classList.add("hasImage"),i._coverImgData&&i.updateCoverImg(i._coverImg);case 10:case"end":return e.stop()}}),e)})),function(){var t=this,n=arguments;return new Promise((function(A,r){var a=e.apply(t,n);function o(e){D(a,A,r,o,i,"next",e)}function i(e){D(a,A,r,o,i,"throw",e)}o(void 0)}))});return function(e){return t.apply(this,arguments)}}()),E(this,"updateCoverImg",(function(e){if(i._coverDataCache=null,i._coverImg=e,i._innerImg){var t,n,A,r,a=e.width/e.height;Math.abs(a-i._innerImg.width/i._innerImg.height)<1e-9?(t=0,n=0,A=i._width,r=i._height):a<i._width/i._height?(t=0,n=Math.ceil((i._height-i._width/a)/2),A=i._width,r=Math.ceil(i._width/a)):(t=Math.ceil((i._width-i._height*a)/2),n=0,A=Math.ceil(i._height*a),r=i._height),i._coverCanvas.width=i._width,i._coverCanvas.height=i._height;var o=i._coverCanvas.getContext("2d");o.drawImage(e,t,n,A,r),i._coverImgData=o.getImageData(0,0,i._width,i._height)}else{i._coverCanvas.width=e.width,i._coverCanvas.height=e.height;var c=i._coverCanvas.getContext("2d");c.drawImage(e,0,0),i._coverImgData=c.getImageData(0,0,e.width,e.height)}i._coverDataGray=i._convertGray(i._coverImgData),i._coverCanvas.parentElement.classList.add("hasImage"),i._innerImgData&&(i._pendingAutoDiff=!0,i._process())})),E(this,"swapImg",(function(){if(i._innerImg||i._coverImg){if(!i._innerImg)return i._clearCanvas(i._coverCanvas),i._coverImgData=null,i.updateInnerImg(i._coverImg),void(i._coverImg=null);if(!i._coverImg)return i._clearCanvas(i._innerCanvas),i._innerImgData=null,i.updateCoverImg(i._innerImg),void(i._innerImg=null);i._coverImgData=null;var e=i._innerImg;i.updateInnerImg(i._coverImg),i.updateCoverImg(e)}})),E(this,"_clearCanvas",(function(e){e.width=e.width})),E(this,"_convertGray",(function(e){for(var t=e.data,n=new Uint8ClampedArray(t.length>>2),A=0;A<t.length;A+=4)n[A>>2]=.299*t[A]+.587*t[A+1]+.114*t[A+2];return n})),E(this,"updateColorMode",(function(e){i._is_colored=e,i._innerDataCache=null,i._coverDataCache=null,i._process()})),E(this,"updateMaxSize",(function(e){i._max_size=e;if(i._innerImg){i._suppressAutoDiff=!0;try{i.updateInnerImg(i._innerImg)}finally{i._pendingAutoDiff=!1;i._suppressAutoDiff=!1}}})),E(this,"updateavgBrightness",(function(e){i._avg_brightness=e,i._applyBrightness()})),E(this,"updateBrightnessDiff",(function(e){i._brightness_diff=e,i._applyBrightness()})),E(this,"_applyBrightness",(function(){var e=i._avg_brightness,t=i._brightness_diff/2;var coverB=Math.max(0,Math.min(100,e+t-100));var innerB=Math.max(0,Math.min(100,e-t));i._scale_c=1-coverB/100;i._scale_i=innerB/100;i._innerDataCache=null;i._coverDataCache=null;i._process()})),E(this,"updateDesat",(function(e){i._desat_i=e,i._desat_c=e,i._innerDataCache=null,i._coverDataCache=null,i._process()})),E(this,"updateInnerWeight",(function(e){i._weight_i=e,i._is_colored&&i._process()})),E(this,"_process",(function(){if(i._innerImgData&&i._coverImgData){if(i._is_colored){var e=!1;if(!i._innerDataCache){var t=i._innerImgData.data;i._innerDataCache=new Uint8ClampedArray(t.length);for(var n=0;n<t.length;n+=4){var A=t[n]*i._scale_i,r=t[n+1]*i._scale_i,a=t[n+2]*i._scale_i,o=i._innerDataGray[n>>2]*i._scale_i;i._innerDataCache[n]=A+(o-A)*i._desat_i,i._innerDataCache[n+1]=r+(o-r)*i._desat_i,i._innerDataCache[n+2]=a+(o-a)*i._desat_i}e=!0}if(!i._coverDataCache){var c=i._coverImgData.data;i._coverDataCache=new Uint8ClampedArray(c.length);for(var u=0;u<c.length;u+=4){var l=255-(255-c[u])*i._scale_c,s=255-(255-c[u+1])*i._scale_c,d=255-(255-c[u+2])*i._scale_c,f=255-(255-i._coverDataGray[u>>2])*i._scale_c;i._coverDataCache[u]=l+(f-l)*i._desat_c,i._coverDataCache[u+1]=s+(f-s)*i._desat_c,i._coverDataCache[u+2]=d+(f-d)*i._desat_c}e=!0}if(!i._alphaCache||e){i._alphaCache=new Float32Array(i._innerDataCache.length>>2);for(var v=0;v<i._innerDataGray.length;v++)i._alphaCache[v]=Math.min(Math.max((255+i._innerDataGray[v]*i._scale_i-(255-(255-i._coverDataGray[v])*i._scale_c))/255,0),1)}i._outputData=new Uint8ClampedArray(i._innerDataCache.length);for(var h=0;h<i._innerDataCache.length;h+=4){var p=i._alphaCache[h>>2],m=255*p;i._outputData[h]=((i._innerDataCache[h]-m+255-i._coverDataCache[h])*i._weight_i+m-255+i._coverDataCache[h])/p,i._outputData[h+1]=((i._innerDataCache[h+1]-m+255-i._coverDataCache[h+1])*i._weight_i+m-255+i._coverDataCache[h+1])/p,i._outputData[h+2]=((i._innerDataCache[h+2]-m+255-i._coverDataCache[h+2])*i._weight_i+m-255+i._coverDataCache[h+2])/p,i._outputData[h+3]=255*p}}else{i._outputData=new Uint8ClampedArray(i._innerDataGray.length<<2);for(var g=0;g<i._innerDataGray.length;g++){var y=i._innerDataGray[g]*i._scale_i,_=255+y-(255-(255-i._coverDataGray[g])*i._scale_c),b=255*y/_;i._outputData[g<<2]=b,i._outputData[1+(g<<2)]=b,i._outputData[2+(g<<2)]=b,i._outputData[3+(g<<2)]=_}}i._showOutput(),i._pendingAutoDiff&&!i._suppressAutoDiff&&(i._pendingAutoDiff=!1,i._autoBrightnessDiffOnce())}})),E(this,"_autoBrightnessDiffOnce",(function(){try{
   var ig=i._innerDataGray,cg=i._coverDataGray;
   if(!ig||!cg)return;
   var tolPct=parseFloat(document.getElementById("toleranceInput")&&document.getElementById("toleranceInput").value)||0;
@@ -134,23 +134,33 @@ E(this, "calcFileSize", (function() {
       sizePreview.style.color = "";
       return;
     }    const sizeBytes = blob.size;
-    const isOverLimit = sizeBytes >= getMaxBytes();;
+    const isOverLimit = sizeBytes > getMaxBytes();
     const sizeStr = (sizeBytes / (1024 * 1024)).toFixed(2);
     sizePreview.value = sizeStr;
     sizePreview.style.color = isOverLimit ? "red" : "var(--front-secondary-color)";
     const compressButton = document.getElementById("compressButton");
-    if (compressButton) {
-      if (this._compressing) {
-        if (isOverLimit) {
-          this.calcMaxSizeForLimit();
-        } else {
-          this._compressing = false;
-          this._setControlsDisabled(false);
-          compressButton.disabled = true;
-        }      } else {
-        compressButton.disabled = !isOverLimit;
-      }    }  }, "image/png");
-})),E(this,"saveResult",(function(){if(i._outputData){var e=document.createElement("a");e.download="result_".concat((new Date).getTime(),".png"),e.href=i._outputCanvas.toDataURL("image/png"),document.body.appendChild(e),e.click(),document.body.removeChild(e)}})),E(this,"_setControlsDisabled",(function(disabled){var ids=["avgBrightnessRange","avgBrightnessInput","avgBrightnessMinus","avgBrightnessPlus","brightnessDiffRange","brightnessDiffInput","brightnessDiffMinus","brightnessDiffPlus","desatRange","desatInput","desatMinus","desatPlus","innerWeightRange","innerWeightInput","innerWeightMinus","innerWeightPlus","autoWeightButton","isColoredCheckbox","maxSizeInput","maxFileSizeInput","swapButton","saveButton","autoBrightnessDiffButton"];ids.forEach((function(id){var el=document.getElementById(id);if(el)el.disabled=disabled}));["innerCanvas","coverCanvas"].forEach((function(id){var el=document.getElementById(id);if(el)el.style.pointerEvents=disabled?"none":""}))})),this._compressing=!1,this._avg_brightness=t.avg_brightness,this._brightness_diff=t.brightness_diff,this._scale_c=1-Math.min(100,Math.max(0,t.avg_brightness+t.brightness_diff/2-100))/100,this._scale_i=Math.min(100,Math.max(0,t.avg_brightness-t.brightness_diff/2))/100,this._weight_i=t.weight_i/100,this._desat_i=t.desat_i/100,this._desat_c=t.desat_c/100,this._is_colored=t.is_colored,this._max_size=t.max_size,this._innerCanvas=n,this._coverCanvas=A,this._outputCanvas=r,this._whiteCanvas=a,this._blackCanvas=o,this._innerImgData=null,this._coverImgData=null,this._innerDataGray=null,this._coverDataGray=null,this._innerDataCache=null,this._coverDataCache=null,this._outputData=null}));function z(e){return z="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},z(e)}function L(){L=function(){return t};var e,t={},n=Object.prototype,A=n.hasOwnProperty,r=Object.defineProperty||function(e,t,n){e[t]=n.value},a="function"==typeof Symbol?Symbol:{},o=a.iterator||"@@iterator",i=a.asyncIterator||"@@asyncIterator",c=a.toStringTag||"@@toStringTag";function u(e,t,n){return Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}),e[t]}try{u({},"")}catch(e){u=function(e,t,n){return e[t]=n}}function l(e,t,n,A){var a=t&&t.prototype instanceof m?t:m,o=Object.create(a.prototype),i=new S(A||[]);return r(o,"_invoke",{value:D(e,n,i)}),o}function s(e,t,n){try{return{type:"normal",arg:e.call(t,n)}}catch(e){return{type:"throw",arg:e}}}t.wrap=l;var d="suspendedStart",f="suspendedYield",v="executing",h="completed",p={};function m(){}function g(){}function y(){}var _={};u(_,o,(function(){return this}));var b=Object.getPrototypeOf,w=b&&b(b(j([])));w&&w!==n&&A.call(w,o)&&(_=w);var x=y.prototype=m.prototype=Object.create(_);function P(e){["next","throw","return"].forEach((function(t){u(e,t,(function(e){return this._invoke(t,e)}))}))}function I(e,t){function n(r,a,o,i){var c=s(e[r],e,a);if("throw"!==c.type){var u=c.arg,l=u.value;return l&&"object"==z(l)&&A.call(l,"__await")?t.resolve(l.__await).then((function(e){n("next",e,o,i)}),(function(e){n("throw",e,o,i)})):t.resolve(l).then((function(e){u.value=e,o(u)}),(function(e){return n("throw",e,o,i)}))}i(c.arg)}var a;r(this,"_invoke",{value:function(e,A){function r(){return new t((function(t,r){n(e,A,t,r)}))}return a=a?a.then(r,r):r()}})}function D(t,n,A){var r=d;return function(a,o){if(r===v)throw Error("Generator is already running");if(r===h){if("throw"===a)throw o;return{value:e,done:!0}}for(A.method=a,A.arg=o;;){var i=A.delegate;if(i){var c=k(i,A);if(c){if(c===p)continue;return c}}if("next"===A.method)A.sent=A._sent=A.arg;else if("throw"===A.method){if(r===d)throw r=h,A.arg;A.dispatchException(A.arg)}else"return"===A.method&&A.abrupt("return",A.arg);r=v;var u=s(t,n,A);if("normal"===u.type){if(r=A.done?h:f,u.arg===p)continue;return{value:u.arg,done:A.done}}"throw"===u.type&&(r=h,A.method="throw",A.arg=u.arg)}}}function k(t,n){var A=n.method,r=t.iterator[A];if(r===e)return n.delegate=null,"throw"===A&&t.iterator.return&&(n.method="return",n.arg=e,k(t,n),"throw"===n.method)||"return"!==A&&(n.method="throw",n.arg=new TypeError("The iterator does not provide a '"+A+"' method")),p;var a=s(r,t.iterator,n.arg);if("throw"===a.type)return n.method="throw",n.arg=a.arg,n.delegate=null,p;var o=a.arg;return o?o.done?(n[t.resultName]=o.value,n.next=t.nextLoc,"return"!==n.method&&(n.method="next",n.arg=e),n.delegate=null,p):o:(n.method="throw",n.arg=new TypeError("iterator result is not an object"),n.delegate=null,p)}function C(e){var t={tryLoc:e[0]};1 in e&&(t.catchLoc=e[1]),2 in e&&(t.finallyLoc=e[2],t.afterLoc=e[3]),this.tryEntries.push(t)}function E(e){var t=e.completion||{};t.type="normal",delete t.arg,e.completion=t}function S(e){this.tryEntries=[{tryLoc:"root"}],e.forEach(C,this),this.reset(!0)}function j(t){if(t||""===t){var n=t[o];if(n)return n.call(t);if("function"==typeof t.next)return t;if(!isNaN(t.length)){var r=-1,a=function n(){for(;++r<t.length;)if(A.call(t,r))return n.value=t[r],n.done=!1,n;return n.value=e,n.done=!0,n};return a.next=a}}throw new TypeError(z(t)+" is not iterable")}return g.prototype=y,r(x,"constructor",{value:y,configurable:!0}),r(y,"constructor",{value:g,configurable:!0}),g.displayName=u(y,c,"GeneratorFunction"),t.isGeneratorFunction=function(e){var t="function"==typeof e&&e.constructor;return!!t&&(t===g||"GeneratorFunction"===(t.displayName||t.name))},t.mark=function(e){return Object.setPrototypeOf?Object.setPrototypeOf(e,y):(e.__proto__=y,u(e,c,"GeneratorFunction")),e.prototype=Object.create(x),e},t.awrap=function(e){return{__await:e}},P(I.prototype),u(I.prototype,i,(function(){return this})),t.AsyncIterator=I,t.async=function(e,n,A,r,a){void 0===a&&(a=Promise);var o=new I(l(e,n,A,r),a);return t.isGeneratorFunction(n)?o:o.next().then((function(e){return e.done?e.value:o.next()}))},P(x),u(x,c,"Generator"),u(x,o,(function(){return this})),u(x,"toString",(function(){return"[object Generator]"})),t.keys=function(e){var t=Object(e),n=[];for(var A in t)n.push(A);return n.reverse(),function e(){for(;n.length;){var A=n.pop();if(A in t)return e.value=A,e.done=!1,e}return e.done=!0,e}},t.values=j,S.prototype={constructor:S,reset:function(t){if(this.prev=0,this.next=0,this.sent=this._sent=e,this.done=!1,this.delegate=null,this.method="next",this.arg=e,this.tryEntries.forEach(E),!t)for(var n in this)"t"===n.charAt(0)&&A.call(this,n)&&!isNaN(+n.slice(1))&&(this[n]=e)},stop:function(){this.done=!0;var e=this.tryEntries[0].completion;if("throw"===e.type)throw e.arg;return this.rval},dispatchException:function(t){if(this.done)throw t;var n=this;function r(A,r){return i.type="throw",i.arg=t,n.next=A,r&&(n.method="next",n.arg=e),!!r}for(var a=this.tryEntries.length-1;a>=0;--a){var o=this.tryEntries[a],i=o.completion;if("root"===o.tryLoc)return r("end");if(o.tryLoc<=this.prev){var c=A.call(o,"catchLoc"),u=A.call(o,"finallyLoc");if(c&&u){if(this.prev<o.catchLoc)return r(o.catchLoc,!0);if(this.prev<o.finallyLoc)return r(o.finallyLoc)}else if(c){if(this.prev<o.catchLoc)return r(o.catchLoc,!0)}else{if(!u)throw Error("try statement without catch or finally");if(this.prev<o.finallyLoc)return r(o.finallyLoc)}}}},abrupt:function(e,t){for(var n=this.tryEntries.length-1;n>=0;--n){var r=this.tryEntries[n];if(r.tryLoc<=this.prev&&A.call(r,"finallyLoc")&&this.prev<r.finallyLoc){var a=r;break}}a&&("break"===e||"continue"===e)&&a.tryLoc<=t&&t<=a.finallyLoc&&(a=null);var o=a?a.completion:{};return o.type=e,o.arg=t,a?(this.method="next",this.next=a.finallyLoc,p):this.complete(o)},complete:function(e,t){if("throw"===e.type)throw e.arg;return"break"===e.type||"continue"===e.type?this.next=e.arg:"return"===e.type?(this.rval=this.arg=e.arg,this.method="return",this.next="end"):"normal"===e.type&&t&&(this.next=t),p},finish:function(e){for(var t=this.tryEntries.length-1;t>=0;--t){var n=this.tryEntries[t];if(n.finallyLoc===e)return this.complete(n.completion,n.afterLoc),E(n),p}},catch:function(e){for(var t=this.tryEntries.length-1;t>=0;--t){var n=this.tryEntries[t];if(n.tryLoc===e){var A=n.completion;if("throw"===A.type){var r=A.arg;E(n)}return r}}throw Error("illegal catch attempt")},delegateYield:function(t,n,A){return this.delegate={iterator:j(t),resultName:n,nextLoc:A},"next"===this.method&&(this.arg=e),p}},t}function T(e,t,n,A,r,a,o){try{var i=e[a](o),c=i.value}catch(e){return void n(e)}i.done?t(c):Promise.resolve(c).then(A,r)}function O(e){return function(){var t=this,n=arguments;return new Promise((function(A,r){var a=e.apply(t,n);function o(e){T(a,A,r,o,i,"next",e)}function i(e){T(a,A,r,o,i,"throw",e)}o(void 0)}))}}var M,B,R=function(e){return new Promise((function(t,n){var A=new FileReader;A.onload=function(){var e=new Image;e.src=A.result,e.onload=function(){t(e)},e.onerror=function(e){n(e)}},A.onerror=function(e){n(e)},A.readAsDataURL(e)}))},N=function(){var e=O(L().mark((function e(t,n){var A,r=arguments;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return A=r.length>2&&void 0!==r[2]?r[2]:"操作失败! ",e.prev=1,e.next=4,n(t);case 4:e.next=10;break;case 6:e.prev=6,e.t0=e.catch(1),alert(A+e.t0.message),console.error(A,e.t0.message,e.t0.stack);case 10:case"end":return e.stop()}}),e,null,[[1,6]])})));return function(t,n){return e.apply(this,arguments)}}(),H=[{id:"innerFileInput",event:"change",callback:(B=O(L().mark((function e(t){var n;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return n=t.target.files[0],e.t0=w.mirage,e.next=4,R(n);case 4:e.t1=e.sent,e.t0.updateInnerImg.call(e.t0,e.t1),t.target.value="";case 7:case"end":return e.stop()}}),e)}))),function(e){return B.apply(this,arguments)}),errorMsg:"里图加载失败! "},{id:"coverFileInput",event:"change",callback:(M=O(L().mark((function e(t){var n;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return n=t.target.files[0],e.t0=w.mirage,e.next=4,R(n);case 4:e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),t.target.value="";case 7:case"end":return e.stop()}}),e)}))),function(e){return M.apply(this,arguments)}),errorMsg:"表图加载失败! "},{id:"innerCanvas",event:"click",callback:function(){document.getElementById("innerFileInput").click()},errorMsg:"里图加载失败! "},{id:"coverCanvas",event:"click",callback:function(){document.getElementById("coverFileInput").click()},errorMsg:"表图加载失败! "},{id:"avgBrightnessRange",event:"input",callback:function(e){b.avgBrightnessInput.value=e.target.value,w.mirage.updateavgBrightness(parseFloat(e.target.value))}},{id:"avgBrightnessInput",event:"input",callback:function(e){clearTimeout(b.avgBrightnessTimeout),b.avgBrightnessTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,50),150),b.avgBrightnessSlider.value=t,b.avgBrightnessInput.value=t,w.mirage.updateavgBrightness(t))}),500)}},{id:"brightnessDiffRange",event:"input",callback:function(e){b.brightnessDiffInput.value=e.target.value,w.mirage.updateBrightnessDiff(parseFloat(e.target.value))}},{id:"brightnessDiffInput",event:"input",callback:function(e){clearTimeout(b.brightnessDiffTimeout),b.brightnessDiffTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.brightnessDiffSlider.value=t,b.brightnessDiffInput.value=t,w.mirage.updateBrightnessDiff(t))}),500)}},{id:"innerWeightRange",event:"input",callback:function(e){b.innerWeightInput.value=e.target.value,w.mirage.updateInnerWeight(parseFloat(e.target.value)/100)}},{id:"innerWeightInput",event:"input",callback:function(e){clearTimeout(b.innerWeightTimeout),b.innerWeightTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.innerWeightSlider.value=t,b.innerWeightInput.value=t,w.mirage.updateInnerWeight(t/100))}),500)}},{id:"desatRange",event:"input",callback:function(e){b.desatInput.value=e.target.value,w.mirage.updateDesat(parseFloat(e.target.value)/100)}},{id:"desatInput",event:"input",callback:function(e){clearTimeout(b.desatTimeout),b.desatTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.desatSlider.value=t,b.desatInput.value=t,w.mirage.updateDesat(t/100))}),500)}},{id:"isColoredCheckbox",event:"change",callback:function(e){w.mirage.updateColorMode(!e.target.checked)}},{id:"maxSizeInput",event:"input",callback:function(e){clearTimeout(b.maxSizeTimeout),b.maxSizeTimeout=setTimeout((function(){var t=parseInt(e.target.value);t=Math.min(Math.max(t,0),4096),e.target.value=t,w.mirage.updateMaxSize(t)}),500)}},{id:"saveButton",event:"click",callback:function(){w.mirage.saveResult()},errorMsg:"保存失败! "},{id:"swapButton",event:"click",callback:function(){w.mirage.swapImg()}}];function F(e,t,n){if(W())return Reflect.construct.apply(null,arguments);var A=[null];A.push.apply(A,t);var r=new(e.bind.apply(e,A));return n&&G(r,n.prototype),r}function G(e,t){return G=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(e,t){return e.__proto__=t,e},G(e,t)}function W(){try{var e=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){})))}catch(e){}return(W=function(){return!!e})()}var X=navigator.userAgent;b.isOnPhone=/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(X),b.isDownloadNotSupported=b.isOnPhone&&/xiaomi|miui|quark|ucbrowser/i.test(X),b.isOnTiebaBrowser=/tieba/i.test(X);var U=function(e){void 0!==e&&"string"==typeof e||(e=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",e),document.getElementById("isDarkmodeCheckbox").checked="dark"===e};document.addEventListener("DOMContentLoaded",(function(){
+    const manualModeCheckbox = document.getElementById("manualModeCheckbox");
+    const isManualMode = manualModeCheckbox && manualModeCheckbox.checked;
+
+    if (this._compressing) {
+      if (isOverLimit) {
+        this.calcMaxSizeForLimit();
+      } else {
+        this._compressing = false;
+        this._setControlsDisabled(false);
+        if (compressButton) compressButton.disabled = true;
+      }
+    } else if (compressButton) {
+      compressButton.disabled = !isOverLimit;
+
+      if (isOverLimit && !isManualMode) {
+        this._compressing = true;
+        this._setControlsDisabled(true);
+        compressButton.disabled = true;
+        this.calcMaxSizeForLimit();
+      }
+    }  }, "image/png");
+})),E(this,"saveResult",(function(){if(i._outputData){var e=document.createElement("a");e.download="result_".concat((new Date).getTime(),".png"),e.href=i._outputCanvas.toDataURL("image/png"),document.body.appendChild(e),e.click(),document.body.removeChild(e)}})),E(this,"_setControlsDisabled",(function(disabled){var ids=["avgBrightnessRange","avgBrightnessInput","avgBrightnessMinus","avgBrightnessPlus","brightnessDiffRange","brightnessDiffInput","brightnessDiffMinus","brightnessDiffPlus","desatRange","desatInput","desatMinus","desatPlus","innerWeightRange","innerWeightInput","innerWeightMinus","innerWeightPlus","autoWeightButton","isColoredCheckbox","maxSizeInput","maxFileSizeInput","swapButton","saveButton","autoBrightnessDiffButton","toleranceRange","toleranceInput","toleranceMinus","tolerancePlus"];ids.forEach((function(id){var el=document.getElementById(id);if(el)el.disabled=disabled}));["innerCanvas","coverCanvas"].forEach((function(id){var el=document.getElementById(id);if(el)el.style.pointerEvents=disabled?"none":""}))})),this._compressing=!1,this._avg_brightness=t.avg_brightness,this._brightness_diff=t.brightness_diff,this._scale_c=1-Math.min(100,Math.max(0,t.avg_brightness+t.brightness_diff/2-100))/100,this._scale_i=Math.min(100,Math.max(0,t.avg_brightness-t.brightness_diff/2))/100,this._weight_i=t.weight_i/100,this._desat_i=t.desat_i/100,this._desat_c=t.desat_c/100,this._is_colored=t.is_colored,this._max_size=t.max_size,this._innerCanvas=n,this._coverCanvas=A,this._outputCanvas=r,this._whiteCanvas=a,this._blackCanvas=o,this._innerImgData=null,this._coverImgData=null,this._innerDataGray=null,this._coverDataGray=null,this._innerDataCache=null,this._coverDataCache=null,this._outputData=null}));function z(e){return z="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},z(e)}function L(){L=function(){return t};var e,t={},n=Object.prototype,A=n.hasOwnProperty,r=Object.defineProperty||function(e,t,n){e[t]=n.value},a="function"==typeof Symbol?Symbol:{},o=a.iterator||"@@iterator",i=a.asyncIterator||"@@asyncIterator",c=a.toStringTag||"@@toStringTag";function u(e,t,n){return Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}),e[t]}try{u({},"")}catch(e){u=function(e,t,n){return e[t]=n}}function l(e,t,n,A){var a=t&&t.prototype instanceof m?t:m,o=Object.create(a.prototype),i=new S(A||[]);return r(o,"_invoke",{value:D(e,n,i)}),o}function s(e,t,n){try{return{type:"normal",arg:e.call(t,n)}}catch(e){return{type:"throw",arg:e}}}t.wrap=l;var d="suspendedStart",f="suspendedYield",v="executing",h="completed",p={};function m(){}function g(){}function y(){}var _={};u(_,o,(function(){return this}));var b=Object.getPrototypeOf,w=b&&b(b(j([])));w&&w!==n&&A.call(w,o)&&(_=w);var x=y.prototype=m.prototype=Object.create(_);function P(e){["next","throw","return"].forEach((function(t){u(e,t,(function(e){return this._invoke(t,e)}))}))}function I(e,t){function n(r,a,o,i){var c=s(e[r],e,a);if("throw"!==c.type){var u=c.arg,l=u.value;return l&&"object"==z(l)&&A.call(l,"__await")?t.resolve(l.__await).then((function(e){n("next",e,o,i)}),(function(e){n("throw",e,o,i)})):t.resolve(l).then((function(e){u.value=e,o(u)}),(function(e){return n("throw",e,o,i)}))}i(c.arg)}var a;r(this,"_invoke",{value:function(e,A){function r(){return new t((function(t,r){n(e,A,t,r)}))}return a=a?a.then(r,r):r()}})}function D(t,n,A){var r=d;return function(a,o){if(r===v)throw Error("Generator is already running");if(r===h){if("throw"===a)throw o;return{value:e,done:!0}}for(A.method=a,A.arg=o;;){var i=A.delegate;if(i){var c=k(i,A);if(c){if(c===p)continue;return c}}if("next"===A.method)A.sent=A._sent=A.arg;else if("throw"===A.method){if(r===d)throw r=h,A.arg;A.dispatchException(A.arg)}else"return"===A.method&&A.abrupt("return",A.arg);r=v;var u=s(t,n,A);if("normal"===u.type){if(r=A.done?h:f,u.arg===p)continue;return{value:u.arg,done:A.done}}"throw"===u.type&&(r=h,A.method="throw",A.arg=u.arg)}}}function k(t,n){var A=n.method,r=t.iterator[A];if(r===e)return n.delegate=null,"throw"===A&&t.iterator.return&&(n.method="return",n.arg=e,k(t,n),"throw"===n.method)||"return"!==A&&(n.method="throw",n.arg=new TypeError("The iterator does not provide a '"+A+"' method")),p;var a=s(r,t.iterator,n.arg);if("throw"===a.type)return n.method="throw",n.arg=a.arg,n.delegate=null,p;var o=a.arg;return o?o.done?(n[t.resultName]=o.value,n.next=t.nextLoc,"return"!==n.method&&(n.method="next",n.arg=e),n.delegate=null,p):o:(n.method="throw",n.arg=new TypeError("iterator result is not an object"),n.delegate=null,p)}function C(e){var t={tryLoc:e[0]};1 in e&&(t.catchLoc=e[1]),2 in e&&(t.finallyLoc=e[2],t.afterLoc=e[3]),this.tryEntries.push(t)}function E(e){var t=e.completion||{};t.type="normal",delete t.arg,e.completion=t}function S(e){this.tryEntries=[{tryLoc:"root"}],e.forEach(C,this),this.reset(!0)}function j(t){if(t||""===t){var n=t[o];if(n)return n.call(t);if("function"==typeof t.next)return t;if(!isNaN(t.length)){var r=-1,a=function n(){for(;++r<t.length;)if(A.call(t,r))return n.value=t[r],n.done=!1,n;return n.value=e,n.done=!0,n};return a.next=a}}throw new TypeError(z(t)+" is not iterable")}return g.prototype=y,r(x,"constructor",{value:y,configurable:!0}),r(y,"constructor",{value:g,configurable:!0}),g.displayName=u(y,c,"GeneratorFunction"),t.isGeneratorFunction=function(e){var t="function"==typeof e&&e.constructor;return!!t&&(t===g||"GeneratorFunction"===(t.displayName||t.name))},t.mark=function(e){return Object.setPrototypeOf?Object.setPrototypeOf(e,y):(e.__proto__=y,u(e,c,"GeneratorFunction")),e.prototype=Object.create(x),e},t.awrap=function(e){return{__await:e}},P(I.prototype),u(I.prototype,i,(function(){return this})),t.AsyncIterator=I,t.async=function(e,n,A,r,a){void 0===a&&(a=Promise);var o=new I(l(e,n,A,r),a);return t.isGeneratorFunction(n)?o:o.next().then((function(e){return e.done?e.value:o.next()}))},P(x),u(x,c,"Generator"),u(x,o,(function(){return this})),u(x,"toString",(function(){return"[object Generator]"})),t.keys=function(e){var t=Object(e),n=[];for(var A in t)n.push(A);return n.reverse(),function e(){for(;n.length;){var A=n.pop();if(A in t)return e.value=A,e.done=!1,e}return e.done=!0,e}},t.values=j,S.prototype={constructor:S,reset:function(t){if(this.prev=0,this.next=0,this.sent=this._sent=e,this.done=!1,this.delegate=null,this.method="next",this.arg=e,this.tryEntries.forEach(E),!t)for(var n in this)"t"===n.charAt(0)&&A.call(this,n)&&!isNaN(+n.slice(1))&&(this[n]=e)},stop:function(){this.done=!0;var e=this.tryEntries[0].completion;if("throw"===e.type)throw e.arg;return this.rval},dispatchException:function(t){if(this.done)throw t;var n=this;function r(A,r){return i.type="throw",i.arg=t,n.next=A,r&&(n.method="next",n.arg=e),!!r}for(var a=this.tryEntries.length-1;a>=0;--a){var o=this.tryEntries[a],i=o.completion;if("root"===o.tryLoc)return r("end");if(o.tryLoc<=this.prev){var c=A.call(o,"catchLoc"),u=A.call(o,"finallyLoc");if(c&&u){if(this.prev<o.catchLoc)return r(o.catchLoc,!0);if(this.prev<o.finallyLoc)return r(o.finallyLoc)}else if(c){if(this.prev<o.catchLoc)return r(o.catchLoc,!0)}else{if(!u)throw Error("try statement without catch or finally");if(this.prev<o.finallyLoc)return r(o.finallyLoc)}}}},abrupt:function(e,t){for(var n=this.tryEntries.length-1;n>=0;--n){var r=this.tryEntries[n];if(r.tryLoc<=this.prev&&A.call(r,"finallyLoc")&&this.prev<r.finallyLoc){var a=r;break}}a&&("break"===e||"continue"===e)&&a.tryLoc<=t&&t<=a.finallyLoc&&(a=null);var o=a?a.completion:{};return o.type=e,o.arg=t,a?(this.method="next",this.next=a.finallyLoc,p):this.complete(o)},complete:function(e,t){if("throw"===e.type)throw e.arg;return"break"===e.type||"continue"===e.type?this.next=e.arg:"return"===e.type?(this.rval=this.arg=e.arg,this.method="return",this.next="end"):"normal"===e.type&&t&&(this.next=t),p},finish:function(e){for(var t=this.tryEntries.length-1;t>=0;--t){var n=this.tryEntries[t];if(n.finallyLoc===e)return this.complete(n.completion,n.afterLoc),E(n),p}},catch:function(e){for(var t=this.tryEntries.length-1;t>=0;--t){var n=this.tryEntries[t];if(n.tryLoc===e){var A=n.completion;if("throw"===A.type){var r=A.arg;E(n)}return r}}throw Error("illegal catch attempt")},delegateYield:function(t,n,A){return this.delegate={iterator:j(t),resultName:n,nextLoc:A},"next"===this.method&&(this.arg=e),p}},t}function T(e,t,n,A,r,a,o){try{var i=e[a](o),c=i.value}catch(e){return void n(e)}i.done?t(c):Promise.resolve(c).then(A,r)}function O(e){return function(){var t=this,n=arguments;return new Promise((function(A,r){var a=e.apply(t,n);function o(e){T(a,A,r,o,i,"next",e)}function i(e){T(a,A,r,o,i,"throw",e)}o(void 0)}))}}var M,B,R=function(e){return new Promise((function(t,n){var A=new FileReader;A.onload=function(){var e=new Image;e.src=A.result,e.onload=function(){t(e)},e.onerror=function(e){n(e)}},A.onerror=function(e){n(e)},A.readAsDataURL(e)}))},N=function(){var e=O(L().mark((function e(t,n){var A,r=arguments;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return A=r.length>2&&void 0!==r[2]?r[2]:"操作失败! ",e.prev=1,e.next=4,n(t);case 4:e.next=10;break;case 6:e.prev=6,e.t0=e.catch(1),alert(A+e.t0.message),console.error(A,e.t0.message,e.t0.stack);case 10:case"end":return e.stop()}}),e,null,[[1,6]])})));return function(t,n){return e.apply(this,arguments)}}(),H=[{id:"innerFileInput",event:"change",callback:(B=O(L().mark((function e(t){var n;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return n=t.target.files[0],e.t0=w.mirage,e.next=4,R(n);case 4:e.t1=e.sent,e.t0.updateInnerImg.call(e.t0,e.t1),t.target.value="";case 7:case"end":return e.stop()}}),e)}))),function(e){return B.apply(this,arguments)}),errorMsg:"里图加载失败! "},{id:"coverFileInput",event:"change",callback:(M=O(L().mark((function e(t){var n;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:return n=t.target.files[0],e.t0=w.mirage,e.next=4,R(n);case 4:e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),t.target.value="";case 7:case"end":return e.stop()}}),e)}))),function(e){return M.apply(this,arguments)}),errorMsg:"表图加载失败! "},{id:"innerCanvas",event:"click",callback:function(){document.getElementById("innerFileInput").click()},errorMsg:"里图加载失败! "},{id:"coverCanvas",event:"click",callback:function(){document.getElementById("coverFileInput").click()},errorMsg:"表图加载失败! "},{id:"avgBrightnessRange",event:"input",callback:function(e){b.avgBrightnessInput.value=e.target.value,w.mirage.updateavgBrightness(parseFloat(e.target.value))}},{id:"avgBrightnessInput",event:"input",callback:function(e){clearTimeout(b.avgBrightnessTimeout),b.avgBrightnessTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,50),150),b.avgBrightnessSlider.value=t,b.avgBrightnessInput.value=t,w.mirage.updateavgBrightness(t))}),500)}},{id:"brightnessDiffRange",event:"input",callback:function(e){b.brightnessDiffInput.value=e.target.value,w.mirage.updateBrightnessDiff(parseFloat(e.target.value))}},{id:"brightnessDiffInput",event:"input",callback:function(e){clearTimeout(b.brightnessDiffTimeout),b.brightnessDiffTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.brightnessDiffSlider.value=t,b.brightnessDiffInput.value=t,w.mirage.updateBrightnessDiff(t))}),500)}},{id:"innerWeightRange",event:"input",callback:function(e){b.innerWeightInput.value=e.target.value,w.mirage.updateInnerWeight(parseFloat(e.target.value)/100)}},{id:"innerWeightInput",event:"input",callback:function(e){clearTimeout(b.innerWeightTimeout),b.innerWeightTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.innerWeightSlider.value=t,b.innerWeightInput.value=t,w.mirage.updateInnerWeight(t/100))}),500)}},{id:"desatRange",event:"input",callback:function(e){b.desatInput.value=e.target.value,w.mirage.updateDesat(parseFloat(e.target.value)/100)}},{id:"desatInput",event:"input",callback:function(e){clearTimeout(b.desatTimeout),b.desatTimeout=setTimeout((function(){var t=parseFloat(e.target.value);isNaN(t)||(t=Math.min(Math.max(t,0),100),b.desatSlider.value=t,b.desatInput.value=t,w.mirage.updateDesat(t/100))}),500)}},{id:"isColoredCheckbox",event:"change",callback:function(e){w.mirage.updateColorMode(!e.target.checked)}},{id:"maxSizeInput",event:"input",callback:function(e){var t=parseInt(e.target.value,10);if(isNaN(t))return;t=Math.min(Math.max(t,0),4096);e.target.value=t;clearTimeout(b.maxSizeTimeout);b.maxSizeTimeout=setTimeout((function(){w.mirage.updateMaxSize(t)}),500)}},{id:"saveButton",event:"click",callback:function(){w.mirage.saveResult()},errorMsg:"保存失败! "},{id:"swapButton",event:"click",callback:function(){w.mirage.swapImg()}}];function F(e,t,n){if(W())return Reflect.construct.apply(null,arguments);var A=[null];A.push.apply(A,t);var r=new(e.bind.apply(e,A));return n&&G(r,n.prototype),r}function G(e,t){return G=Object.setPrototypeOf?Object.setPrototypeOf.bind():function(e,t){return e.__proto__=t,e},G(e,t)}function W(){try{var e=!Boolean.prototype.valueOf.call(Reflect.construct(Boolean,[],(function(){})))}catch(e){}return(W=function(){return!!e})()}var X=navigator.userAgent;b.isOnPhone=/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(X),b.isDownloadNotSupported=b.isOnPhone&&/xiaomi|miui|quark|ucbrowser/i.test(X),b.isOnTiebaBrowser=/tieba/i.test(X);var U=function(e){void 0!==e&&"string"==typeof e||(e=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",e),document.getElementById("isDarkmodeCheckbox").checked="dark"===e};document.addEventListener("DOMContentLoaded",(function(){
   
   U(),window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",U),document.getElementById("isDarkmodeCheckbox").addEventListener("change",(function(e){var t=e.target.checked?"dark":"light";U(t)})),b.isOnTiebaBrowser&&alert("建议点击右上角使用正常浏览器打开本页面。"),b.isDownloadNotSupported&&alert("由于浏览器限制，图片保存功能可能出现异常，建议使用其他浏览器或等待后续更新适配。");var e=document.createElement("link");e.rel="shortcut icon",e.href="data:image/vnd.microsoft.icon;base64,AAABAAEAICAAAAEAIACoEAAAFgAAACgAAAAgAAAAQAAAAAEAIAAAAAAAAAAAAMQOAADEDgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQFBhMVFhlCLCsvZzc1OHU+Oz5/KCgrYAoLDSUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAANa5rv/ClYn/sHVl/6RiUP+bWET/nlVC/59VRP+fW0j/r3Ji/86jlf8DBAYQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACUdIl+0ZUz/qGVV/7uMfv/JrKP/2sjD/9/Oyf/fz8n/28vF/9bEvP/JrKP/tYR2/7RgR/8iGh9eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQGCBTKk37/08zM//b//////////Pn1//fs5f/25dz/9uPa//bh2f/14Nf/9uTb//fp4P/9/vr///////n////FsKftAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcISVW36WW//y3oP/znYT/8puC//OgiP/zo4z/9KWO//Olj//0po//86WP//Slj//0pY7/9KSO//Sgif/ynIP/8ZqB//GhiP//6dH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgYIGfeTdv/zoYf/8qiR//K0oP/1wrH/9cy///fTxf/12Mz/9dzS//Tf1f/24df/9uPa//Xi2f/34df/9eDW//jb1P/z0cb/9sa2/++ynf//tpP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQECBQAAAAD///n/+f////r////5//z/+Pr3//f59f/4+vb/+P36//n+/P/5//3/+f/+//n//v/5////+f////n//v/4/vv/+Pz5//j69v/3+PX/+fr3//f////n4NrvAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA19/h6vf8+v/15d//9tjN//XSxv/0yrv/8sCv//S0pP/xq5j/8qiS//GmkP/xo4z/8aSM//Gii//yoor/8aSO//Kqk//yrpr/8bWj//TBrv/108f/9OLa//z++v9HUE9nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgr9rZH/9J6G//OmkP/zp5H/86eR//Onkf/zpo//86SN//Ohiv/zoYn/86CI//OgiP/zoYn/86GK//Kiiv/zoor/86SN//Olj//zppH/86eR//Sokf/zp5H/8Z+G//+tk/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA55h+9/GijP/ysp//9MOx//XRxP/12s7/9uHZ//jn3//37uf/+Pbx//f38v/5+Pb/9/n2//n39P/59vH/+PXx//jz8P/37uf/9ung//fi2v/23dP/9NfN//bMv//xuKb/7p6H/9CKdN4AAAAAAAAAAAAAAAAAAAAAAAAAAAEBAQT/////+P////j79//4+PT/+Pfz//j38//49/P/+Pj0//j49P/4+fX/+Pn1//n69v/5+vb/+fn3//j59v/4+ff/+fn3//n69//4+fb/+fn2//f59f/4+PT/+Pj0//j59v/6/////////wEBAQUAAAAAAAAAAAAAAAAAAAAAx9HT4Pbx7P/26uT/9uDW//fazf/21sn/9dLF//TMvf/yxLX/9MGx//O8rf/yuar/8Lil//O2pP/yt6P/9Lil//S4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",document.head.appendChild(e),b.defaultArguments=x,b.version=b.defaultArguments.app_version,console.log("target version:",b.version),console.log("local version:",localStorage.getItem("version"));var t=localStorage.getItem("version");t&&t===b.version||(console.log("new version detected, clearing cache"),localStorage.clear(),localStorage.setItem("version",b.version),location.reload(!0));var A=[document.getElementById("innerCanvas"),document.getElementById("coverCanvas"),document.getElementById("outputCanvas"),document.getElementById("whiteCanvas"),document.getElementById("blackCanvas")];w.mirage=F(j,[b.defaultArguments].concat(A)),window.w=w,function(){try{b.avgBrightnessSlider=document.getElementById("avgBrightnessRange"),b.avgBrightnessInput=document.getElementById("avgBrightnessInput"),b.brightnessDiffSlider=document.getElementById("brightnessDiffRange"),b.brightnessDiffInput=document.getElementById("brightnessDiffInput"),b.innerWeightSlider=document.getElementById("innerWeightRange"),b.innerWeightInput=document.getElementById("innerWeightInput"),b.desatSlider=document.getElementById("desatRange"),b.desatInput=document.getElementById("desatInput"),
 document.getElementById("avgBrightnessMinus").addEventListener("click", function() {
@@ -354,11 +364,107 @@ function computeMinBrightnessDiff(mirage, tolerancePercent) {
   if (result > 100) result = 100;
   return result;
 }
+let toleranceCompressionCheckPending = false;
+
+function autoCompressIfOverLimit() {
+  const mirage = window.w && window.w.mirage;
+  const canvas = document.getElementById("outputCanvas");
+  const compressButton = document.getElementById("compressButton");
+
+  if (!mirage || !canvas || !mirage._outputData ||
+      mirage._compressing || toleranceCompressionCheckPending) {
+    return;
+  }
+
+  toleranceCompressionCheckPending = true;
+  canvas.toBlob(function(blob) {
+    toleranceCompressionCheckPending = false;
+
+    if (!blob || mirage._compressing || blob.size < getMaxBytes()) {
+      return;
+    }
+
+    mirage._compressing = true;
+    mirage._setControlsDisabled(true);
+    if (compressButton) compressButton.disabled = true;
+    mirage.calcMaxSizeForLimit();
+  }, "image/png");
+}
+function applyToleranceAndRefresh() {
+  const mirage = window.w && window.w.mirage;
+  const tolEl = document.getElementById("toleranceInput");
+  const rangeEl = document.getElementById("toleranceRange");
+  if (!tolEl || !rangeEl) return;
+  let v = Math.max(0, Math.min(100, parseFloat(tolEl.value)));
+  if (isNaN(v)) v = 0;
+  tolEl.value = v;
+  if (parseFloat(rangeEl.value) !== v) rangeEl.value = v;
+  if (!mirage || !mirage._innerDataGray || !mirage._coverDataGray) return;
+
+  const result = computeMinBrightnessDiff(mirage, v);
+  if (result == null) return;
+
+  // 先把 diff 写入状态但不触发 _process，避免算权重时用旧 scale
+  const f = result / 2;
+  const coverB = Math.max(0, Math.min(100, mirage._avg_brightness + f - 100));
+  const innerB = Math.max(0, Math.min(100, mirage._avg_brightness - f));
+  mirage._scale_c = 1 - coverB / 100;
+  mirage._scale_i = innerB / 100;
+  mirage._brightness_diff = result;
+  mirage._innerDataCache = null;
+  mirage._coverDataCache = null;
+
+  // 基于新 scale 拟合混色权重
+  const w = autoFitWeight(mirage);
+  if (w != null) {
+    const pct = Math.round(w * 100);
+    document.getElementById("innerWeightInput").value = pct;
+    document.getElementById("innerWeightRange").value = pct;
+    mirage._weight_i = w;
+  }
+
+  // 同步 diff UI 并触发一次重算
+  document.getElementById("brightnessDiffInput").value = result;
+  document.getElementById("brightnessDiffRange").value = result;
+  mirage._process();
+  autoCompressIfOverLimit();
+}
+
+let toleranceDebounceTimer = null;
+document.getElementById("toleranceRange").addEventListener("input", function () {
+  const tolEl = document.getElementById("toleranceInput");
+  tolEl.value = this.value;
+  clearTimeout(toleranceDebounceTimer);
+  applyToleranceAndRefresh();
+});
+
+document.getElementById("toleranceInput").addEventListener("input", function () {
+  clearTimeout(toleranceDebounceTimer);
+  toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 500);
+});
+
+document.getElementById("toleranceMinus").addEventListener("click", function () {
+  const tolEl = document.getElementById("toleranceInput");
+  let v = parseFloat(tolEl.value) || 0;
+  v = Math.max(0, Math.round((v - 0.5) * 10) / 10);
+  tolEl.value = v;
+  clearTimeout(toleranceDebounceTimer);
+  toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 0);
+});
+
+document.getElementById("tolerancePlus").addEventListener("click", function () {
+  const tolEl = document.getElementById("toleranceInput");
+  let v = parseFloat(tolEl.value) || 0;
+  v = Math.min(100, Math.round((v + 0.5) * 10) / 10);
+  tolEl.value = v;
+  clearTimeout(toleranceDebounceTimer);
+  toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 0);
+});
+// ===== 容忍度三件套结束 =====
 document.getElementById("autoBrightnessDiffButton").addEventListener("click", function () {
   const mirage = window.w && window.w.mirage;
   if (!mirage) return;
   if (!mirage._innerDataGray || !mirage._coverDataGray) {
-    alert("请先加载里图和表图！");
     return;
   }
   const tolEl = document.getElementById("toleranceInput");
@@ -463,9 +569,9 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
   const mirage = window.w && window.w.mirage;
   if (!mirage) return;
   if (!mirage._innerDataGray || !mirage._coverDataGray) {
-    alert("请先加载里图和表图！");
     return;
-  }  const btn = this;
+  }
+  const btn = this;
   btn.disabled = true;
   setTimeout(() => {
     try {
@@ -479,6 +585,56 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
       btn.disabled = false;
     }  }, 0);
 });
+// ===== 角落菜单 & 手动模式 =====
+(function(){
+  const btn = document.getElementById("cornerMenuBtn");
+  const panel = document.getElementById("cornerMenuPanel");
+  const chk = document.getElementById("manualModeCheckbox");
+  if (!btn || !panel || !chk) return;
+
+  btn.addEventListener("click", function(e){
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+    e.stopPropagation();
+  });
+  document.addEventListener("click", function(e){
+    if (panel.style.display === "block" && !panel.contains(e.target) && e.target !== btn) {
+      panel.style.display = "none";
+    }
+  });
+
+  function applyManualMode(on){
+    document.body.classList.toggle("manual-mode", on);
+    document.querySelectorAll(".manualOnly").forEach(function(el){
+      el.style.display = on ? "" : "none";
+    });
+    document.querySelectorAll(".autoOnly").forEach(function(el){
+      el.style.display = on ? "none" : "";
+    });
+  }
+  // 读取上次状态
+  try {
+    if (localStorage.getItem("mirage_manual_mode") === "1") {
+      chk.checked = true;
+    }
+  } catch (e) {}
+  chk.addEventListener("change", function(){
+    applyManualMode(chk.checked);
+    try {
+      localStorage.setItem("mirage_manual_mode", chk.checked ? "1" : "0");
+    } catch (e) {}
+  });
+  applyManualMode(chk.checked);
+})();
+(function(){
+  const chk = document.getElementById("bwOutputCheckbox");
+  const colorModeCheckbox = document.getElementById("isColoredCheckbox");
+  if (!chk || !colorModeCheckbox) return;
+
+  chk.addEventListener("change", function(){
+    colorModeCheckbox.checked = chk.checked;
+    colorModeCheckbox.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+})();
 let zoomedCanvas = null;
 const mask = document.createElement("div");
 mask.className = "preview-mask";
@@ -865,6 +1021,16 @@ input:checked+.switchSlider:before {
     text-align: center;
     margin-bottom: 4px;
 }
+.manualOnly {
+    width: 100%;
+}
+
+button.manualOnly {
+    width: auto;
+}
+.autoOnly {
+    width: 100%;
+}
 .paramSlider {
     width: 100%;
 }
@@ -944,6 +1110,20 @@ input[type=range] {
 .refWidthFull {
     width: 100%;
 }
+
+body:not(.manual-mode) .settingsRow {
+    justify-content: center;
+}
+
+body:not(.manual-mode) .settingsRow > .CanvasContainer:first-child {
+    flex: 0 0 100%;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+body:not(.manual-mode) .settingsRow > .CanvasContainer:nth-child(2) {
+    display: none;
+}
 </style>
 <style>#isDarkmodeContainer {
     position: fixed;
@@ -970,7 +1150,7 @@ input[type=range] {
 </label>
 </div>
 <div class="DisplayArea displayFlexColumn refWidthFull marginTopHigh">
-<div class="PageContainer borderRadiusExtreme fontMedium frontColor displayFlexColumn refWidthHigh backgroundSecondary paddingHigh">
+<div class="PageContainer borderRadiusExtreme fontMedium frontColor displayFlexColumn refWidthHigh backgroundSecondary paddingHigh" style="position:relative;">
 <div class="RowContainer refWidthHigh displayFlexRow justifySpaceBetween marginTopHigh" style="position:relative;">
 <div class="CanvasContainer displayFlexColumn paddingMedium" style="flex:1 1 0;min-width:0;box-sizing:border-box;">
 <div class="marginBottomMedium">
@@ -1014,10 +1194,11 @@ input[type=range] {
 </div>
 </div>
 </div>
-<div class="RowContainer refWidthHigh displayFlexRow justifySpaceBetween marginTopHigh">
+<div class="RowContainer refWidthHigh displayFlexRow justifySpaceBetween marginTopHigh settingsRow">
     <div class="CanvasContainer displayFlexColumn paddingMedium refWidthHalf">
-        <div class="paramBlock">
-            <div class="paramTitle">表里图亮度差</div>
+        <div class="manualOnly" style="display:none;">
+<div class="paramBlock">
+<div class="paramTitle">表里图亮度差</div>
 <div class="paramSlider">
     <input type="range" id="brightnessDiffRange" class="refWidthFull" min="0" max="100" step="2">
 </div>
@@ -1027,12 +1208,32 @@ input[type=range] {
     <button id="brightnessDiffPlus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&gt;</button>
 </div>
 <div class="paramStepper" style="margin-top:4px;">
-    <button id="autoBrightnessDiffButton" class="inputReact transformSize" style="width:auto">自动设置</button>
-    <span style="font-size:var(--medium-font-size);">容忍</span>
-    <input type="number" id="toleranceInput" class="inputReact" min="0" max="100" step="0.1" value="1" style="width:45px;">
-    <span style="font-size:var(--medium-font-size);">%</span>
+    <button id="autoBrightnessDiffButton" class="inputReact transformSize" style="width:auto">刷新</button>
 </div>
 </div>
+</div>
+<div class="autoOnly">
+<div class="paramBlock">
+<div class="paramTitle">重影容忍度</div>
+<div class="paramSlider">
+    <input type="range" id="toleranceRange" class="refWidthFull" min="0" max="10" step="0.1" value="1">
+</div>
+<div class="paramStepper">
+    <button id="toleranceMinus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&lt;</button>
+    <input type="number" id="toleranceInput" class="inputReact" min="0" max="100" step="0.1" value="1">
+    <button id="tolerancePlus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&gt;</button>
+</div>
+<div class="paramStepper" style="margin-top:6px;">
+    <label class="switchContainer" style="gap:8px;display:flex;">
+        <span>黑白输出</span>
+        <label class="switch">
+            <input type="checkbox" id="bwOutputCheckbox"> <span class="switchSlider">
+        </label>
+    </label>
+</div>
+</div>
+</div>
+<div class="manualOnly" style="display:none;">
 <hr class="refWidthHigh marginTopMedium marginBottomMedium">
 <div class="paramBlock">
 <div class="paramTitle">平均亮度</div>
@@ -1046,8 +1247,10 @@ input[type=range] {
 </div>
 </div>
 </div>
+</div>
 <div class="CanvasContainer displayFlexColumn paddingMedium refWidthHalf">
 <div class="paramBlock">
+<div class="manualOnly" style="display:none;">
 <div class="paramTitle">里图混色权重</div>
 <div class="paramSlider">
 <input type="range" id="innerWeightRange" class="refWidthFull" min="0" max="100" step="2">
@@ -1058,20 +1261,15 @@ input[type=range] {
 <button id="innerWeightPlus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&gt;</button>
 </div>
 <div class="paramStepper" style="margin-top:4px;">
-<button id="autoWeightButton" class="inputReact transformSize" style="width:auto" title="自动拟合冲突最小的混色权重">自动设置</button>
+<button id="autoWeightButton" class="inputReact transformSize" style="width:auto" title="自动拟合冲突最小的混色权重">刷新</button>
 </div>
 </div>
+</div>
+<div class="manualOnly" style="display:none;">
 <hr class="refWidthHigh marginTopMedium marginBottomMedium">
 <div class="paramBlock">
-<div class="paramTitle" style="display:flex;align-items:center;justify-content:center;gap:10px;">
-<span>图片去色</span>
-<span class="switchContainer">
-<label class="switch">
-<input type="checkbox" id="isColoredCheckbox"> <span class="switchSlider">
-</span>
-</label>
-</span>
-</div>
+<div class="paramTitle">图片去色</div>
+<input type="checkbox" id="isColoredCheckbox" style="display:none;">
 <div class="paramSlider">
 <input type="range" id="desatRange" class="refWidthFull" min="0" max="100" step="2">
 </div>
@@ -1079,6 +1277,7 @@ input[type=range] {
 <button id="desatMinus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&lt;</button>
 <input type="number" id="desatInput" class="inputReact" step="0.02">
 <button id="desatPlus" class="inputReact transformSize" style="width: auto; padding: 5px 8px;">&gt;</button>
+</div>
 </div>
 </div>
 </div>
@@ -1100,12 +1299,23 @@ input[type=range] {
     </div>
 </div>
 <div class="buttonGroup marginTopMedium">
-    <button id="compressButton" class="inputReact transformSize" disabled>压缩尺寸</button>
+    <button id="compressButton" class="inputReact transformSize manualOnly" disabled>压缩尺寸</button>
     <button id="saveButton" class="inputReact transformSize">保存结果</button>
 </div>
 </div>
 </div>
+<div id="cornerMenu" style="position:absolute;right:10px;bottom:10px;z-index:9997;">
+<button id="cornerMenuBtn" class="inputReact transformSize" style="width:auto;padding:6px 10px;">菜单</button>
+<div id="cornerMenuPanel" class="backgroundSecondary frontColor" style="display:none;position:absolute;right:0;bottom:44px;border:1px solid var(--element-border-color);border-radius:10px;padding:10px 12px;box-shadow:0 0 10px rgba(0,0,0,0.15);white-space:nowrap;font-size:var(--medium-font-size);">
+<label class="switchContainer" style="gap:8px;display:flex;">
+<span>手动模式</span>
+<label class="switch">
+<input type="checkbox" id="manualModeCheckbox"> <span class="switchSlider">
+</span>
+</label>
+</label>
 </div>
+</div></div>
 </div>
 </div>
 </body>
