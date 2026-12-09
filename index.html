@@ -1,4 +1,4 @@
-<!--阻止过大图片尺寸导致卡顿，把更多参数放进手动模式，菜单位置调整-->
+<!--可以保存离线页面了，而且修复了原版每次下载文件变大的问题-->
 <html>
 <head>
 <meta charset="UTF-8">
@@ -141,7 +141,6 @@ E(this, "calcFileSize", (function() {
     const compressButton = document.getElementById("compressButton");
     const manualModeCheckbox = document.getElementById("manualModeCheckbox");
     const isManualMode = manualModeCheckbox && manualModeCheckbox.checked;
-
     if (this._compressing) {
       if (isOverLimit) {
         this.calcMaxSizeForLimit();
@@ -152,7 +151,6 @@ E(this, "calcFileSize", (function() {
       }
     } else if (compressButton) {
       compressButton.disabled = !isOverLimit;
-
       if (isOverLimit && !isManualMode) {
         this._compressing = true;
         this._setControlsDisabled(true);
@@ -292,20 +290,14 @@ document.getElementById("innerWeightPlus").addEventListener("click", function() 
       }    }  }, 0);
 });
 function computeMinBrightnessDiff(mirage, tolerancePercent) {
-  // tolerancePercent：允许溢出的像素占全图面积的百分比（0~100）
   tolerancePercent = Math.max(0, Math.min(100, Number(tolerancePercent) || 0));
   const innerGray = mirage._innerDataGray;
   const coverGray = mirage._coverDataGray;
   if (!innerGray || !coverGray) return null;
   const N = Math.min(innerGray.length, coverGray.length);
   const avg = mirage._avg_brightness;
-
-  // 换算成实际允许溢出的像素数（至少 0；百分比>0 时至少允许 1 个，避免小图四舍五入成 0）
   let tolerance = Math.floor(N * tolerancePercent / 100);
   if (tolerancePercent > 0 && tolerance < 1) tolerance = 1;
-
-  // 预压缩：对每个 u 收集所有 v，保留「最坏」的若干值。
-  // 同一 u 内只需保留最大的 (tolerance+1) 个 v（再多也没意义，因为容许多于 tolerance 个溢出即失败）。
   const keep = tolerance + 1;
   const lists = new Array(256);
   for (let i = 0; i < N; i++) {
@@ -317,14 +309,12 @@ function computeMinBrightnessDiff(mirage, tolerancePercent) {
       arr.push(v);
       if (arr.length === keep) arr.sort((a, b) => a - b);
     } else if (v > arr[0]) {
-      // 插入并保持升序，丢弃最小值
       let pos = 1;
       while (pos < arr.length && arr[pos] < v) pos++;
       arr.splice(pos, 0, v);
       arr.shift();
     }
   }
-  // 展平成两组：uArr, vArr，按 u 升序（同一 u 内 v 升序）
   const uArr = [], vArr = [];
   for (let u = 0; u < 256; u++) {
     const arr = lists[u];
@@ -334,7 +324,6 @@ function computeMinBrightnessDiff(mirage, tolerancePercent) {
     }
   }
   const total = uArr.length;
-
   function overflowCount(diff) {
     const f = diff / 2;
     const coverB = Math.max(0, Math.min(100, avg + f - 100));
@@ -350,9 +339,7 @@ function computeMinBrightnessDiff(mirage, tolerancePercent) {
     }
     return cnt;
   }
-
   function satisfies(diff) { return overflowCount(diff) <= tolerance; }
-
   if (satisfies(0)) return 0;
   if (!satisfies(100)) return 100;
   let lo = 0, hi = 100;
@@ -365,25 +352,20 @@ function computeMinBrightnessDiff(mirage, tolerancePercent) {
   return result;
 }
 let toleranceCompressionCheckPending = false;
-
 function autoCompressIfOverLimit() {
   const mirage = window.w && window.w.mirage;
   const canvas = document.getElementById("outputCanvas");
   const compressButton = document.getElementById("compressButton");
-
   if (!mirage || !canvas || !mirage._outputData ||
       mirage._compressing || toleranceCompressionCheckPending) {
     return;
   }
-
   toleranceCompressionCheckPending = true;
   canvas.toBlob(function(blob) {
     toleranceCompressionCheckPending = false;
-
     if (!blob || mirage._compressing || blob.size < getMaxBytes()) {
       return;
     }
-
     mirage._compressing = true;
     mirage._setControlsDisabled(true);
     if (compressButton) compressButton.disabled = true;
@@ -400,11 +382,8 @@ function applyToleranceAndRefresh() {
   tolEl.value = v;
   if (parseFloat(rangeEl.value) !== v) rangeEl.value = v;
   if (!mirage || !mirage._innerDataGray || !mirage._coverDataGray) return;
-
   const result = computeMinBrightnessDiff(mirage, v);
   if (result == null) return;
-
-  // 先把 diff 写入状态但不触发 _process，避免算权重时用旧 scale
   const f = result / 2;
   const coverB = Math.max(0, Math.min(100, mirage._avg_brightness + f - 100));
   const innerB = Math.max(0, Math.min(100, mirage._avg_brightness - f));
@@ -413,8 +392,6 @@ function applyToleranceAndRefresh() {
   mirage._brightness_diff = result;
   mirage._innerDataCache = null;
   mirage._coverDataCache = null;
-
-  // 基于新 scale 拟合混色权重
   const w = autoFitWeight(mirage);
   if (w != null) {
     const pct = Math.round(w * 100);
@@ -422,14 +399,11 @@ function applyToleranceAndRefresh() {
     document.getElementById("innerWeightRange").value = pct;
     mirage._weight_i = w;
   }
-
-  // 同步 diff UI 并触发一次重算
   document.getElementById("brightnessDiffInput").value = result;
   document.getElementById("brightnessDiffRange").value = result;
   mirage._process();
   autoCompressIfOverLimit();
 }
-
 let toleranceDebounceTimer = null;
 document.getElementById("toleranceRange").addEventListener("input", function () {
   const tolEl = document.getElementById("toleranceInput");
@@ -437,12 +411,10 @@ document.getElementById("toleranceRange").addEventListener("input", function () 
   clearTimeout(toleranceDebounceTimer);
   applyToleranceAndRefresh();
 });
-
 document.getElementById("toleranceInput").addEventListener("input", function () {
   clearTimeout(toleranceDebounceTimer);
   toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 500);
 });
-
 document.getElementById("toleranceMinus").addEventListener("click", function () {
   const tolEl = document.getElementById("toleranceInput");
   let v = parseFloat(tolEl.value) || 0;
@@ -451,7 +423,6 @@ document.getElementById("toleranceMinus").addEventListener("click", function () 
   clearTimeout(toleranceDebounceTimer);
   toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 0);
 });
-
 document.getElementById("tolerancePlus").addEventListener("click", function () {
   const tolEl = document.getElementById("toleranceInput");
   let v = parseFloat(tolEl.value) || 0;
@@ -460,7 +431,6 @@ document.getElementById("tolerancePlus").addEventListener("click", function () {
   clearTimeout(toleranceDebounceTimer);
   toleranceDebounceTimer = setTimeout(applyToleranceAndRefresh, 0);
 });
-// ===== 容忍度三件套结束 =====
 document.getElementById("autoBrightnessDiffButton").addEventListener("click", function () {
   const mirage = window.w && window.w.mirage;
   if (!mirage) return;
@@ -585,13 +555,11 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
       btn.disabled = false;
     }  }, 0);
 });
-// ===== 角落菜单 & 手动模式 =====
 (function(){
   const btn = document.getElementById("cornerMenuBtn");
   const panel = document.getElementById("cornerMenuPanel");
   const chk = document.getElementById("manualModeCheckbox");
   if (!btn || !panel || !chk) return;
-
   btn.addEventListener("click", function(e){
     panel.style.display = panel.style.display === "none" ? "block" : "none";
     e.stopPropagation();
@@ -601,7 +569,6 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
       panel.style.display = "none";
     }
   });
-
   function applyManualMode(on){
     document.body.classList.toggle("manual-mode", on);
     document.querySelectorAll(".manualOnly").forEach(function(el){
@@ -611,7 +578,6 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
       el.style.display = on ? "none" : "";
     });
   }
-  // 读取上次状态
   try {
     if (localStorage.getItem("mirage_manual_mode") === "1") {
       chk.checked = true;
@@ -624,12 +590,68 @@ document.getElementById("autoWeightButton").addEventListener("click", function (
     } catch (e) {}
   });
   applyManualMode(chk.checked);
+  var dlBtn = document.getElementById("menuDownloadHtmlBtn");
+  if (dlBtn) {
+    dlBtn.addEventListener("click", function(){
+      try {
+        var prevPanelDisplay = panel.style.display;
+        panel.style.display = "none";
+        var injectedStyles = [];
+        document.querySelectorAll("head > style").forEach(function(st){
+          if (!st.hasAttribute("data-original-style")) {
+            injectedStyles.push({ el: st, next: st.nextSibling });
+            st.parentNode.removeChild(st);
+          }
+        });
+        var extraFavicons = [];
+        var favicons = document.querySelectorAll('head > link[rel="shortcut icon"]');
+        for (var fi = 1; fi < favicons.length; fi++) {
+          extraFavicons.push({ el: favicons[fi], next: favicons[fi].nextSibling });
+          favicons[fi].parentNode.removeChild(favicons[fi]);
+        }
+        var html = document.documentElement.outerHTML;
+        extraFavicons.forEach(function(item){
+          if (item.next && item.next.parentNode) {
+            item.next.parentNode.insertBefore(item.el, item.next);
+          } else {
+            document.head.appendChild(item.el);
+          }
+        });
+        injectedStyles.forEach(function(item){
+          if (item.next && item.next.parentNode) {
+            item.next.parentNode.insertBefore(item.el, item.next);
+          } else {
+            document.head.appendChild(item.el);
+          }
+        });
+        panel.style.display = prevPanelDisplay;
+        var parsed = new DOMParser().parseFromString(html, "text/html");
+        var content = parsed.getElementById("content");
+        if (!content) { alert("未找到页面主体，保存失败"); return; }
+        var clean = document.implementation.createHTMLDocument("MiragePlus");
+        clean.head.innerHTML = parsed.head.innerHTML;
+        parsed.body.classList.forEach(function(cls){ clean.body.classList.add(cls); });
+        clean.body.appendChild(clean.importNode(content, true));
+        var blob = new Blob([clean.documentElement.outerHTML], { type: "text/html" });
+        var a = document.createElement("a");
+        a.download = "mirageplus.html";
+        a.href = URL.createObjectURL(blob);
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+        panel.style.display = "none";
+      } catch (e) {
+        alert("保存失败: " + e.message);
+        console.error("保存失败:", e);
+      }
+    });
+  }
 })();
 (function(){
   const chk = document.getElementById("bwOutputCheckbox");
   const colorModeCheckbox = document.getElementById("isColoredCheckbox");
   if (!chk || !colorModeCheckbox) return;
-
   chk.addEventListener("change", function(){
     colorModeCheckbox.checked = chk.checked;
     colorModeCheckbox.dispatchEvent(new Event("change", { bubbles: true }));
@@ -871,7 +893,7 @@ mask.addEventListener("click", function (e) {
     resetCanvas();
 });
 window.addEventListener("beforeunload",(function(e){if(w.mirage&&w.mirage._outputData){e.preventDefault(),e.returnValue="";return""}})),document.getElementById("compressButton").addEventListener("click",function(){var btn=this;if(btn.disabled)return;var mirage=w.mirage;if(!mirage||mirage._compressing)return;mirage._compressing=!0;mirage._setControlsDisabled(!0);btn.disabled=!0;mirage.calcMaxSizeForLimit()}),H.forEach((function(e){document.getElementById(e.id).addEventListener(e.event,(function(t){N(t,e.callback,e.errorMsg||"操作失败! ")}))})),b.isOnPhone?0:(b.mouseX=0,window.addEventListener("mousemove",(function(e){b.mouseX=e.clientX})),window.addEventListener("dragover",(function(e){e.preventDefault()})),document.addEventListener("paste",(function(e){if(w.mirage&&w.mirage._compressing)return;N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.clipboardData.items,A=0;case 2:if(!(A<n.length)){e.next=22;break}if(-1===n[A].type.indexOf("image")){e.next=19;break}if(r=n[A].getAsFile(),!(b.mouseX>window.innerWidth/2)){e.next=13;break}return e.t0=w.mirage,e.next=9,R(r);case 9:e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),e.next=18;break;case 13:return e.t2=w.mirage,e.next=16,R(r);case 16:e.t3=e.sent,e.t2.updateInnerImg.call(e.t2,e.t3);case 18:return e.abrupt("break",22);case 19:A++,e.next=2;break;case 22:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}(),"加载失败! ")})),document.getElementById("innerCanvas").addEventListener("drop",(function(e){e.preventDefault(),N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.dataTransfer.items,A=0;case 2:if(!(A<n.length)){e.next=14;break}if("file"!==n[A].kind||-1===n[A].type.indexOf("image")){e.next=11;break}return r=n[A].getAsFile(),e.t0=w.mirage,e.next=8,R(r);case 8:return e.t1=e.sent,e.t0.updateInnerImg.call(e.t0,e.t1),e.abrupt("break",14);case 11:A++,e.next=2;break;case 14:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}())})),document.getElementById("coverCanvas").addEventListener("drop",(function(e){e.preventDefault(),N(e,function(){var e=O(L().mark((function e(t){var n,A,r;return L().wrap((function(e){for(;;)switch(e.prev=e.next){case 0:n=t.dataTransfer.items,A=0;case 2:if(!(A<n.length)){e.next=14;break}if("file"!==n[A].kind||-1===n[A].type.indexOf("image")){e.next=11;break}return r=n[A].getAsFile(),e.t0=w.mirage,e.next=8,R(r);case 8:return e.t1=e.sent,e.t0.updateCoverImg.call(e.t0,e.t1),e.abrupt("break",14);case 11:A++,e.next=2;break;case 14:case"end":return e.stop()}}),e)})));return function(t){return e.apply(this,arguments)}}())})))}catch(e){alert("监听器设置失败! "+e.message),console.error("监听器设置失败!",e.message,e.stack)}}()}))})();</script>
-<style>.switchContainer {
+<style data-original-style="1">.switchContainer {
     display: flex;
     align-items: center;
     cursor: pointer;
@@ -915,10 +937,9 @@ input:checked+.switchSlider {
 input:checked+.switchSlider:before {
     transform: translateX(100%);
 }</style>
-<style>:root {
+<style data-original-style="1">:root {
     --secondary-background-color: #fff;
     --background-color: #ececec;
-
     --element-backgound-color: #f6f6f6;
     --front-color: #000;
     --front-secondary-color: #666;
@@ -930,7 +951,6 @@ input:checked+.switchSlider:before {
 [data-theme="light"] {
     --secondary-background-color: #fff;
     --background-color: #ececec;
-
     --element-backgound-color: #eaeaea;
     --front-color: #000;
     --front-secondary-color: #666;
@@ -1024,7 +1044,6 @@ input:checked+.switchSlider:before {
 .manualOnly {
     width: 100%;
 }
-
 button.manualOnly {
     width: auto;
 }
@@ -1110,22 +1129,19 @@ input[type=range] {
 .refWidthFull {
     width: 100%;
 }
-
 body:not(.manual-mode) .settingsRow {
     justify-content: center;
 }
-
 body:not(.manual-mode) .settingsRow > .CanvasContainer:first-child {
     flex: 0 0 100%;
     width: 100%;
     box-sizing: border-box;
 }
-
 body:not(.manual-mode) .settingsRow > .CanvasContainer:nth-child(2) {
     display: none;
 }
 </style>
-<style>#isDarkmodeContainer {
+<style data-original-style="1">#isDarkmodeContainer {
     position: fixed;
     left: 10px;
     bottom: 10px;
@@ -1314,6 +1330,8 @@ body:not(.manual-mode) .settingsRow > .CanvasContainer:nth-child(2) {
 </span>
 </label>
 </label>
+<hr style="margin:8px 0;border-top:1px solid var(--element-border-color);">
+<button id="menuDownloadHtmlBtn" class="inputReact transformSize" style="width:100%;box-sizing:border-box;">保存离线页面</button>
 </div>
 </div></div>
 </div>
